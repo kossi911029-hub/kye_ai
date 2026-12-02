@@ -8,7 +8,8 @@
     python rewrite.py draft.txt --no-ai            # Claude 없이 체크리스트만
 
 먼저 analyze.py를 실행해 reports/patterns.json을 만들어 두어야 합니다.
-결과는 화면에 출력되고 reports/rewrites/ 폴더에 마크다운으로도 저장됩니다.
+결과는 화면에 출력되고 reports/rewrites/ 폴더에 HTML(브라우저용, 자동으로 열림)과
+마크다운으로 저장됩니다. HTML에서는 버전마다 '복사' 버튼으로 본문을 바로 복사할 수 있습니다.
 
 ※ '패턴 일치도'는 분석 데이터에서 찾은 패턴과 얼마나 맞는지를 나타낼 뿐,
   공유·리포스트 수를 예측하거나 보장하는 값이 아닙니다.
@@ -22,6 +23,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from threads_booster.html_export import open_in_browser, save_html
 from threads_booster.textutil import md_table
 from threads_booster.scorer import score_text
 
@@ -36,6 +38,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--versions", type=int, default=3, help="만들 버전 수(기본 3)")
     p.add_argument("--no-ai", action="store_true", help="Claude 변환 없이 패턴 체크리스트만 출력")
     p.add_argument("--out", default="reports/rewrites", help="결과 저장 폴더")
+    p.add_argument("--no-open", action="store_true", help="끝난 뒤 결과를 브라우저로 자동으로 열지 않음")
     return p.parse_args()
 
 
@@ -135,8 +138,11 @@ def main() -> int:
     out_path = out_dir / f"rewrite_{datetime.now():%Y%m%d_%H%M%S}.md"
     text = "\n".join(out)
     out_path.write_text(text, encoding="utf-8")
+    html_path = save_html(text, out_path.with_suffix(".html"), title="스레드 초안 변환 결과")
     print(text)
-    print(f"\n💾 저장됨: {out_path}")
+    print(f"\n📄 결과(더블클릭하면 브라우저로 열림): {html_path.resolve()}")
+    if not args.no_open:
+        open_in_browser(html_path)
     return exit_code
 
 

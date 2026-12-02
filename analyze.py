@@ -7,7 +7,8 @@
     python analyze.py data/my_posts.xlsx --no-ai        # Claude 정성 분석 없이 통계만
 
 결과물(기본 reports/ 폴더)
-    analysis_report.md  : 표 + 한 줄 요약으로 정리한 리포트
+    analysis_report.html: 리포트(더블클릭하면 브라우저로 열림, 실행 후 자동으로 열림)
+    analysis_report.md  : 같은 리포트의 마크다운 버전
     effect_sizes.png    : 특징별 차이 차트
     patterns.json       : 2단계 변환기(rewrite.py)가 읽는 분석 결과
     features.csv        : 게시물별 계산된 특징(검증용)
@@ -24,6 +25,7 @@ from pathlib import Path
 
 from threads_booster import config
 from threads_booster.features import add_features
+from threads_booster.html_export import open_in_browser, save_html
 from threads_booster.loader import data_quality, label_viral, load_posts
 from threads_booster.report import build_report, fmt_effect, one_line_summary, pattern_phrase, plot_effects
 from threads_booster.stats import compare_groups, derive_patterns, follower_check
@@ -37,6 +39,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--include-quotes", action="store_true", help="인용 수도 확산 점수에 포함")
     p.add_argument("--no-ai", action="store_true", help="Claude 정성 분석을 건너뜀(통계 분석만)")
     p.add_argument("--out", default="reports", help="결과 저장 폴더(기본 reports)")
+    p.add_argument("--no-open", action="store_true", help="끝난 뒤 리포트를 브라우저로 자동으로 열지 않음")
     return p.parse_args()
 
 
@@ -128,6 +131,7 @@ def main() -> int:
         ai_status=ai_status, chart_name=chart.name if chart else None,
     )
     (out_dir / "analysis_report.md").write_text(report, encoding="utf-8")
+    html_path = save_html(report, out_dir / "analysis_report.html", title="스레드 확산글 분석 리포트")
 
     # 6) 터미널 요약 출력
     print()
@@ -139,9 +143,11 @@ def main() -> int:
             print(f"  - {pattern_phrase(p)} ({fmt_effect(p['kind'], p['effect'])}, 근거 {p['strength']})")
     for w in warnings:
         print(f"⚠️ {w}")
-    print(f"\n리포트: {out_dir / 'analysis_report.md'}")
+    print(f"\n📄 리포트(더블클릭하면 브라우저로 열림): {html_path.resolve()}")
     print(f"변환기용 분석 파일: {out_dir / 'patterns.json'}")
     print("다음 단계: python rewrite.py 초안.txt")
+    if not args.no_open:
+        open_in_browser(html_path)
     return 0
 
 

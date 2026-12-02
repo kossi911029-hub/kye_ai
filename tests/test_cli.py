@@ -19,9 +19,9 @@ def test_analyze_then_rewrite(tmp_path):
     make_posts().to_csv(data, index=False, encoding="utf-8-sig")
     out = tmp_path / "reports"
 
-    r = run("analyze.py", str(data), "--no-ai", "--out", str(out))
+    r = run("analyze.py", str(data), "--no-ai", "--no-open", "--out", str(out))
     assert r.returncode == 0, r.stdout + r.stderr
-    for name in ["analysis_report.md", "patterns.json", "features.csv", "comparison.csv", "effect_sizes.png"]:
+    for name in ["analysis_report.html", "analysis_report.md", "patterns.json", "features.csv", "comparison.csv", "effect_sizes.png"]:
         assert (out / name).exists(), name
 
     analysis = json.loads((out / "patterns.json").read_text(encoding="utf-8"))
@@ -33,17 +33,21 @@ def test_analyze_then_rewrite(tmp_path):
     draft = tmp_path / "draft.txt"
     draft.write_text("오늘은 제가 요즘 느끼는 생각을 길게 써보려고 합니다. 별 내용은 없어요.", encoding="utf-8")
     r2 = run("rewrite.py", str(draft), "--no-ai", "--analysis", str(out / "patterns.json"),
-             "--out", str(tmp_path / "rw"))
+             "--out", str(tmp_path / "rw"), "--no-open")
     assert r2.returncode == 0, r2.stdout + r2.stderr
     assert "패턴 일치도" in r2.stdout and "❌" in r2.stdout
     assert list((tmp_path / "rw").glob("rewrite_*.md"))
+    html = next((tmp_path / "rw").glob("rewrite_*.html")).read_text(encoding="utf-8")
+    assert 'class="copy"' in html and "패턴 일치도" in html
+    report_html = (out / "analysis_report.html").read_text(encoding="utf-8")
+    assert "data:image/png;base64," in report_html   # 차트가 파일 안에 포함됨
 
 
 def test_rewrite_without_analysis_file(tmp_path):
-    r = run("rewrite.py", "--text", "초안", "--analysis", str(tmp_path / "none.json"), "--no-ai")
+    r = run("rewrite.py", "--text", "초안", "--analysis", str(tmp_path / "none.json"), "--no-ai", "--no-open")
     assert r.returncode == 1 and "analyze.py" in r.stdout
 
 
 def test_analyze_empty_file_friendly_error(tmp_path):
-    r = run("analyze.py", "data/threads_posts_template.csv", "--no-ai", "--out", str(tmp_path / "r"))
+    r = run("analyze.py", "data/threads_posts_template.csv", "--no-ai", "--no-open", "--out", str(tmp_path / "r"))
     assert r.returncode == 1 and "게시물이 없습니다" in r.stdout

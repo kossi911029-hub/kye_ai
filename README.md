@@ -100,12 +100,14 @@ python analyze.py data/my_posts.csv
 | `--include-quotes` | 인용 수도 확산 점수에 포함 |
 | `--no-ai` | Claude 정성 분석 없이 통계만 |
 | `--out reports` | 결과 폴더 |
+| `--no-open` | 끝난 뒤 리포트를 브라우저로 자동으로 열지 않음 |
 
 결과물 (`reports/`)
 
 | 파일 | 내용 |
 |---|---|
-| `analysis_report.md` | 표 + 한 줄 요약 리포트(데이터 품질, 특징 비교, AI가 찾은 장점, 주의사항) |
+| `analysis_report.html` | **리포트 — 더블클릭하면 브라우저(크롬·엣지·사파리)로 열림.** 실행이 끝나면 자동으로 열립니다 |
+| `analysis_report.md` | 같은 리포트의 마크다운 버전(VS Code 등에서 볼 때) |
 | `effect_sizes.png` | 특징별 차이 차트 |
 | `patterns.json` | 변환기가 읽는 분석 결과 |
 | `features.csv`, `comparison.csv` | 검증용 상세 데이터 |
@@ -121,7 +123,10 @@ python rewrite.py draft.txt --versions 5
 python rewrite.py draft.txt --no-ai      # AI 없이 체크리스트만
 ```
 
-출력 내용 (화면 + `reports/rewrites/rewrite_날짜.md`)
+결과는 화면에 출력되고, `reports/rewrites/rewrite_날짜.html`이 **브라우저로 자동으로 열립니다.**
+HTML에서는 버전마다 있는 **복사** 버튼을 누르면 본문이 복사되어 스레드에 바로 붙여넣을 수 있습니다.
+
+출력 내용
 
 1. 원문의 **패턴 일치도**와 항목별 ✅/❌ 체크리스트, 개선 제안
 2. Claude의 원문 진단
@@ -130,6 +135,20 @@ python rewrite.py draft.txt --no-ai      # AI 없이 체크리스트만
 
 > **패턴 일치도는 예측값이 아닙니다.** 이 데이터에서 찾은 확산글 패턴과 얼마나 맞는지를
 > 0~100으로 나타낸 것이며, 공유·리포스트 수를 예측하지 않습니다.
+
+---
+
+## 결과 보는 법
+
+| 파일 | 여는 방법 |
+|---|---|
+| `*.html` (리포트·변환 결과) | **더블클릭** → 브라우저로 열림. 별도 프로그램 필요 없음 |
+| `effect_sizes.png` | 사진 뷰어 |
+| `features.csv`, `comparison.csv` | 엑셀(한글이 깨지지 않게 저장됨) |
+| `*.md` | VS Code 미리보기(`Ctrl+Shift+V`), Typora, Obsidian 등 |
+| `patterns.json` | 변환기가 읽는 파일이라 직접 열 필요 없음 |
+
+HTML 파일은 차트까지 파일 하나에 들어 있어서, 그 파일만 메신저나 메일로 보내도 상대방이 그대로 볼 수 있습니다.
 
 ---
 
@@ -177,6 +196,7 @@ threads_booster/
   scorer.py                패턴 일치도 계산
   ai.py                    Claude 정성 분석·초안 변환
   report.py                마크다운 리포트, 차트
+  html_export.py           리포트를 브라우저용 HTML로 저장(차트 포함, 복사 버튼)
 data/                      템플릿(수집 데이터는 git에 올라가지 않음)
 tests/                     자동 테스트(합성 데이터 사용)
 ```
