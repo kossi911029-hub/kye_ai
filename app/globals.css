@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f5efe3;
+  --card: #fffdf8;
+  --ink: #1f1b16;
+  --ink-soft: #6b6157;
+  --line: #e2d8c6;
+  --seal: #b33a2b;
+  --wood: #3f7d4e;
+  --fire: #c0392b;
+  --earth: #b0802a;
+  --metal: #7d838c;
+  --water: #2c4a7a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15130f;
+    --card: #1f1c17;
+    --ink: #efe8db;
+    --ink-soft: #a89e90;
+    --line: #3a342b;
+    --seal: #e0614f;
+    --wood: #6fb17f;
+    --fire: #ec6a5c;
+    --earth: #d9a94e;
+    --metal: #b3b9c2;
+    --water: #7ea3df;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-seal: var(--seal);
+  --color-wood: var(--wood);
+  --color-fire: var(--fire);
+  --color-earth: var(--earth);
+  --color-metal: var(--metal);
+  --color-water: var(--water);
+  --font-serif: var(--font-noto-serif-kr), "Noto Serif KR", "Nanum Myeongjo", serif;
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* 풀이 마크다운 */
+.reading h2 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 1.8rem 0 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+.reading h2:first-child { margin-top: 0; }
+.reading h3 { font-weight: 700; margin: 1.2rem 0 0.4rem; }
+.reading p { margin: 0.6rem 0; line-height: 1.85; }
+.reading ul, .reading ol { margin: 0.5rem 0 0.5rem 1.3rem; line-height: 1.8; }
+.reading ul { list-style: disc; }
+.reading ol { list-style: decimal; }
+.reading strong { color: var(--seal); font-weight: 700; }
+.reading table { border-collapse: collapse; margin: 0.8rem 0; font-size: 0.9rem; }
+.reading th, .reading td { border: 1px solid var(--line); padding: 0.3rem 0.6rem; }
+
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  color: var(--seal);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
