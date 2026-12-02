@@ -1,0 +1,11 @@
+# 수집한 게시물 데이터와 분석 결과는 개인 자료이므로 저장소에 올리지 않음
+data/*
+!data/threads_posts_template.csv
+!data/threads_posts_template.txt
+reports/
+
+# 파이썬 캐시
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
