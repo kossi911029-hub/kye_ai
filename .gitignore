@@ -1,0 +1,6 @@
+# Obsidian: 개인 화면 상태와 캐시는 공유하지 않음
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.trash/
+.DS_Store
